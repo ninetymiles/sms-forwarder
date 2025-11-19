@@ -1,0 +1,54 @@
+<resources>
+    <string name="app_name">SmsHook</string>
+    <string name="app_title">Rex-SmsHooker</string>
+
+    <string name="portal_welcome_content">Welcome</string>
+    <string name="portal_welcome_button">Start</string>
+
+    <string name="portal_sms_title">Request permission</string>
+    <string name="portal_sms_content">Check permission READ_SMS</string>
+    <string name="portal_sms_button_config">Configure</string>
+    <string name="portal_sms_button_next">Next</string>
+
+    <string name="portal_notify_title">Request permission</string>
+    <string name="portal_notify_content">Check permission POST_NOTIFICATIONS</string>
+    <string name="portal_notify_button_config">Configure</string>
+    <string name="portal_notify_button_next">Next</string>
+
+    <string name="portal_success_content">Ready to use</string>
+    <string name="portal_success_button">GO</string>
+
+    <string name="main_webhook_label">WebHook:</string>
+    <string name="main_webhook_empty">N/A</string>
+
+    <!-- Menu -->
+    <string name="menu_test">Test</string>
+    <string name="menu_exit">Exit</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_about">About</string>
+
+    <!-- Notification -->
+    <string name="notify_channel_default">Default</string>
+    <string name="notify_channel_default_description">Notifications for confirm SMS before forwarding.</string>
+    <string name="notify_title">New SMS matched, please confirm</string>
+    <string name="notify_content">%1$s</string>
+    <string name="notify_button_accept">Accept</string>
+    <string name="notify_button_skip">Skip</string>
+
+    <!-- Settings -->
+    <string name="settings_category_general">General</string>
+    <string name="settings_category_experimental">Experimental</string>
+    <string name="settings_category_development">Development</string>
+    <string name="settings_category_about">About</string>
+
+    <string name="settings_webhook_title">Webhook</string>
+    <string name="settings_webhook_summary">Webhook URL</string>
+    <string name="settings_webhook_invalid_template">Failed to parse URI %1$s - %2$s</string>
+
+    <string name="settings_about">About</string>
+
+    <!-- About -->
+    <string name="about_app_summary">"© 2025 RexStudio All rights reserved."</string>
+    <string name="about_version_title">"Version"</string>
+    <string name="about_version_summary" translatable="false">"%1$s r%2$d"</string>
+</resources>
