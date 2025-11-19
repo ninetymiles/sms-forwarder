@@ -1,0 +1,13 @@
+.*
+*.iml
+
+/build
+/captures
+/release
+
+local.properties
+gradle.properties
+
+TODO.md
+tag.txt
+
