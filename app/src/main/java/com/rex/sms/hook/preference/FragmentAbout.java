@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
 //@AndroidEntryPoint
 public class FragmentAbout extends PreferenceFragmentCompat {
 
-    private static final Logger sLogger = LoggerFactory.getLogger(FragmentAbout.class);
+    private static final Logger logger = LoggerFactory.getLogger(FragmentAbout.class);
     public static final String TAG = "ABOUT";
 
     @Override
@@ -29,7 +29,7 @@ public class FragmentAbout extends PreferenceFragmentCompat {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        sLogger.trace("");
+        logger.trace("");
         Preference prefsVersion = getPreferenceScreen().findPreference("PREFS_VERSION");
         if (prefsVersion != null) {
             prefsVersion.setSummary(BuildConfig.VERSION_NAME);
@@ -39,13 +39,13 @@ public class FragmentAbout extends PreferenceFragmentCompat {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        sLogger.trace("");
+        logger.trace("");
     }
 
     @Override
     public void onStart() {
         super.onStart();
-        sLogger.trace("");
+        logger.trace("");
 
         // Need specified the title, PreferenceFragmentCompat will not auto apply from PreferenceScreen title
         final ActionBar actionBar = ((AppCompatActivity) getActivity()).getSupportActionBar();
@@ -57,6 +57,6 @@ public class FragmentAbout extends PreferenceFragmentCompat {
     @Override
     public void onStop() {
         super.onStop();
-        sLogger.trace("");
+        logger.trace("");
     }
 }

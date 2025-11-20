@@ -26,7 +26,7 @@ import java.net.URI;
 //@AndroidEntryPoint
 public class FragmentSettings extends PreferenceFragmentCompat {
 
-    private static final Logger sLogger = LoggerFactory.getLogger(FragmentSettings.class);
+    private static final Logger logger = LoggerFactory.getLogger(FragmentSettings.class);
 
     public static final String TAG = "GENERAL";
 
@@ -38,18 +38,18 @@ public class FragmentSettings extends PreferenceFragmentCompat {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        sLogger.trace("");
+        logger.trace("");
 
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
 
-        EditTextPreference prefsUri = getPreferenceScreen().findPreference("PREFS_DEFAULT_URI");
+        EditTextPreference prefsUri = getPreferenceScreen().findPreference("PREFS_WEBHOOK_URL");
         if (prefsUri != null) {
-            prefsUri.setText(prefs.getString("PREFS_DEFAULT_URI", BuildConfig.DEFAULT_WBS));
-            prefsUri.setSummary(prefs.getString("PREFS_DEFAULT_URI", BuildConfig.DEFAULT_WBS));
+            prefsUri.setText(prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.DEFAULT_WEBHOOK_URL));
+            prefsUri.setSummary(prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.DEFAULT_WEBHOOK_URL));
             prefsUri.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
-                    sLogger.trace("key=<{}> newValue=<{}>", preference.getKey(), newValue);
+                    logger.trace("key=<{}> newValue=<{}>", preference.getKey(), newValue);
                     boolean allowUpdate = false;
                     try {
                         String uri = URI.create((String) newValue).toString();
@@ -58,13 +58,13 @@ public class FragmentSettings extends PreferenceFragmentCompat {
                         } else {
                             uri = BuildConfig.DEFAULT_WBS;
                             prefs.edit()
-                                    .putString("PREFS_DEFAULT_URI", uri)
+                                    .putString("PREFS_WEBHOOK_URL", uri)
                                     .apply();
                         }
                         preference.setSummary(uri);
                     } catch (Exception ex) {
-                        sLogger.warn("Failed to parse URI <{}> - {}", newValue, ex.getMessage());
-                        Toast.makeText(getContext(), getString(R.string.settings_wbs_uri_invalid_template, newValue, ex.getMessage()), Toast.LENGTH_LONG).show();
+                        logger.warn("Failed to parse URI <{}> - {}", newValue, ex.getMessage());
+                        Toast.makeText(getContext(), getString(R.string.settings_webhook_invalid_template, newValue, ex.getMessage()), Toast.LENGTH_LONG).show();
                     }
                     return allowUpdate;
                 }
@@ -81,7 +81,7 @@ public class FragmentSettings extends PreferenceFragmentCompat {
             prefsAbout.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override
                 public boolean onPreferenceClick(@NonNull Preference preference) {
-                    sLogger.trace("PREFS_ABOUT");
+                    logger.trace("PREFS_ABOUT");
                     getParentFragmentManager()
                             .beginTransaction()
                             .replace(R.id.preferenceContent, new FragmentAbout())
@@ -96,13 +96,13 @@ public class FragmentSettings extends PreferenceFragmentCompat {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        sLogger.trace("");
+        logger.trace("");
     }
 
     @Override
     public void onStart() {
         super.onStart();
-        sLogger.trace("");
+        logger.trace("");
 
         // Need specified the title, PreferenceFragmentCompat will not auto apply from PreferenceScreen title
         final ActionBar actionBar = ((AppCompatActivity) getActivity()).getSupportActionBar();
@@ -114,6 +114,6 @@ public class FragmentSettings extends PreferenceFragmentCompat {
     @Override
     public void onStop() {
         super.onStop();
-        sLogger.trace("");
+        logger.trace("");
     }
 }

@@ -10,26 +10,26 @@ import org.slf4j.LoggerFactory;
 //@HiltAndroidApp
 public class SmsApp extends Application {
 
-    private static final Logger sLogger = LoggerFactory.getLogger(SmsApp.class);
+    private static final Logger logger = LoggerFactory.getLogger(SmsApp.class);
 
-    private SmsNotifyFactory mNotifyFactory;
+    private SmsNotifyFactory notifyFactory;
 
     @Override
     public void onCreate() {
         super.onCreate();
-        sLogger.trace("");
+        logger.trace("");
     }
 
     @Override
     protected void finalize() throws Throwable {
         super.finalize();
-        sLogger.trace("{}", Integer.toHexString(hashCode()));
+        logger.trace("{}", Integer.toHexString(hashCode()));
     }
 
     synchronized public SmsNotifyFactory getNotifyFactory() {
-        if (mNotifyFactory == null) {
-            mNotifyFactory = new SmsNotifyFactoryImpl(getApplicationContext());
+        if (notifyFactory == null) {
+            notifyFactory = new SmsNotifyFactoryImpl(getApplicationContext());
         }
-        return mNotifyFactory;
+        return notifyFactory;
     }
 }

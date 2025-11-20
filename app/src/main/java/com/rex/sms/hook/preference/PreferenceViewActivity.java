@@ -17,12 +17,12 @@ import org.slf4j.LoggerFactory;
 //@AndroidEntryPoint
 public class PreferenceViewActivity extends AppCompatActivity {
 
-    private static final Logger sLogger = LoggerFactory.getLogger(PreferenceViewActivity.class);
+    private static final Logger logger = LoggerFactory.getLogger(PreferenceViewActivity.class);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        sLogger.trace("");
+        logger.trace("");
 
         ActivityPreferenceBinding binding = ActivityPreferenceBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -46,7 +46,7 @@ public class PreferenceViewActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        sLogger.trace("");
+        logger.trace("");
     }
 
     @Override

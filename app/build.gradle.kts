@@ -22,6 +22,13 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        buildConfigField("String", "WEBHOOK_URL", "null")
+        buildConfigField("String", "WEBHOOK_PROVIDER", "null")
+        if (providers.gradleProperty("webhookUrl").isPresent &&
+            providers.gradleProperty("webhookProvider").isPresent) {
+            buildConfigField("String", "WEBHOOK_URL", "\"" + providers.gradleProperty("webhookUrl").get() + "\"")
+            buildConfigField("String", "WEBHOOK_PROVIDER", "\"" + providers.gradleProperty("webhookProvider").get() + "\"")
+        }
         publishing {
             singleVariant("release") {
                 publishApk()
