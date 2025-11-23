@@ -75,8 +75,7 @@ dependencies {
     implementation("androidx.navigation:navigation-ui:2.9.6")
     implementation("androidx.preference:preference:1.2.1")
     implementation("androidx.startup:startup-runtime:1.2.0")
-    implementation("androidx.work:work-runtime:2.9.0")
-    testImplementation("androidx.work:work-testing:2.9.0")
+    implementation("androidx.work:work-runtime:2.11.0")
     implementation("com.google.android.material:material:1.13.0")
     implementation("com.google.code.gson:gson:2.13.2")
     //implementation("com.google.dagger:hilt-android:2.57.2")
@@ -86,6 +85,7 @@ dependencies {
     implementation(platform("com.squareup.okhttp3:okhttp-bom:5.3.1"))
     implementation("com.squareup.okhttp3:okhttp") // Use okhttp-bom
 
+    //implementation("com.dingtalk.open:dingtalk-stream:1.3.12")
     //ksp("com.google.dagger:hilt-android-compiler:2.57.2")
 
     // kotlin-stdlib-jdk7 and kotlin-stdlib-jdk8 is now a part of kotlin-stdlib
@@ -96,9 +96,13 @@ dependencies {
     implementation("com.github.tony19:logback-android:3.0.0")
 
     testImplementation("junit:junit:4.13.2")
+    //testImplementation("androidx.test:core:1.5.0")
+    //testImplementation("androidx.work:work-testing:2.11.0")
+    //testImplementation("org.robolectric:robolectric:4.11")
+
     testImplementation("com.google.guava:guava:33.5.0-jre")
     testImplementation("com.squareup.okhttp3:mockwebserver3") // Use okhttp-bom
-    testImplementation("com.squareup.okhttp3:okhttp-tls") // Use okhttp-bom
+    //testImplementation("com.squareup.okhttp3:okhttp-tls") // Use okhttp-bom
     testImplementation("org.mockito:mockito-core:5.20.0")
 
     // Print log stdout for junit test
@@ -111,6 +115,8 @@ dependencies {
     //androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
     androidTestImplementation("com.github.tony19:logback-android:3.0.0")
     androidTestImplementation("org.mockito:mockito-android:5.20.0")
+
+    //androidTestImplementation("com.squareup.okhttp3:mockwebserver3") // Use okhttp-bom
 }
 
 //println("project.name: " + project.name)        // app

@@ -12,7 +12,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.preference.PreferenceManager;
 
-import com.github.tony19.logback.android.BuildConfig;
 import com.rex.sms.hook.databinding.FragmentPortalSuccessBinding;
 
 import org.slf4j.Logger;

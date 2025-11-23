@@ -30,8 +30,11 @@
     <!-- Notification -->
     <string name="notify_channel_default">Default</string>
     <string name="notify_channel_default_description">Notifications for confirm SMS before forwarding.</string>
-    <string name="notify_title">New SMS matched, please confirm</string>
+    <string name="notify_title_confirm">New SMS matched, please confirm</string>
+    <string name="notify_title_forward">New SMS matched, in forwarding</string>
     <string name="notify_content">%1$s</string>
+    <string name="notify_result_success">Forward SMS succeed</string>
+    <string name="notify_result_failure">Forward SMS failed</string>
     <string name="notify_button_accept">Accept</string>
     <string name="notify_button_skip">Skip</string>
 

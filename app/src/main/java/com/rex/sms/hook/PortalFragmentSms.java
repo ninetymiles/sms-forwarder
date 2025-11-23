@@ -1,11 +1,9 @@
 package com.rex.sms.hook;
 
+import android.Manifest;
 import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.PowerManager;
-import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -32,16 +30,16 @@ public class PortalFragmentSms extends Fragment {
 
     private FragmentPortalSmsBinding binding;
     private PortalViewModel model;
-    private ActivityResultLauncher<Intent> permissionLauncher;
+    private ActivityResultLauncher<String> permissionLauncher;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         logger.trace("");
 
-        permissionLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+        permissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestPermission(), result -> {
             logger.trace("result={}", result);
-            if (!canRequestIgnoreBatteryOptimizations(requireContext())) {
+            if (result) {
                 logger.trace("Redirect next");
                 NavHostFragment.findNavController(PortalFragmentSms.this)
                         .navigate(R.id.action_FragSms_toNext);
@@ -61,20 +59,14 @@ public class PortalFragmentSms extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         logger.trace("");
         model = new ViewModelProvider(requireActivity()).get(PortalViewModel.class);
-        binding.portalPowerManagerButtonConfigure.setOnClickListener(new View.OnClickListener() {
+        binding.portalSmsButtonConfigure.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 logger.trace("onConfigure");
-                try {
-                    Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
-                    intent.setData(Uri.parse("package:" + requireContext().getPackageName()));
-                    permissionLauncher.launch(intent);
-                } catch (Exception ex) {
-                    logger.warn("Failed to request ignore battery optimizations - {}", ex.getMessage());
-                }
+                permissionLauncher.launch(Manifest.permission.RECEIVE_SMS);
             }
         });
-        binding.portalPowerManagerButtonNext.setOnClickListener(new View.OnClickListener() {
+        binding.portalSmsButtonNext.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 logger.trace("onNext");
@@ -94,7 +86,9 @@ public class PortalFragmentSms extends Fragment {
     public void onStart() {
         super.onStart();
         logger.trace("");
-        if (!canRequestIgnoreBatteryOptimizations(requireContext())) {
+        if (canRequestSms(requireContext())) {
+            permissionLauncher.launch(Manifest.permission.RECEIVE_SMS);
+        } else {
             logger.trace("Redirect next");
             NavHostFragment.findNavController(PortalFragmentSms.this)
                     .navigate(R.id.action_FragSms_toNext);
@@ -107,7 +101,7 @@ public class PortalFragmentSms extends Fragment {
         logger.trace("");
     }
 
-    private static boolean canRequestIgnoreBatteryOptimizations(Context ctx) {
+    private static boolean canRequestSms(Context ctx) {
         PowerManager mgr = ctx.getSystemService(PowerManager.class);
         return !mgr.isIgnoringBatteryOptimizations(ctx.getPackageName());
     }

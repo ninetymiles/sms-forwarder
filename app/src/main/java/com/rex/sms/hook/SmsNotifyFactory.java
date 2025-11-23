@@ -11,4 +11,6 @@ public interface SmsNotifyFactory {
     int NOTIFY_ID_DEFAULT = 100;
 
     Notification createConfirm(UUID workId, String from, String message);
+
+    Notification createResult(UUID workId, boolean result);
 }

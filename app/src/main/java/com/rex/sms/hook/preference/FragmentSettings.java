@@ -44,8 +44,8 @@ public class FragmentSettings extends PreferenceFragmentCompat {
 
         EditTextPreference prefsUri = getPreferenceScreen().findPreference("PREFS_WEBHOOK_URL");
         if (prefsUri != null) {
-            prefsUri.setText(prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.DEFAULT_WEBHOOK_URL));
-            prefsUri.setSummary(prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.DEFAULT_WEBHOOK_URL));
+            prefsUri.setText(prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.WEBHOOK_URL));
+            prefsUri.setSummary(prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.WEBHOOK_URL));
             prefsUri.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
@@ -56,7 +56,7 @@ public class FragmentSettings extends PreferenceFragmentCompat {
                         if (!TextUtils.isEmpty(uri)) {
                             allowUpdate = true;
                         } else {
-                            uri = BuildConfig.DEFAULT_WBS;
+                            uri = BuildConfig.WEBHOOK_URL;
                             prefs.edit()
                                     .putString("PREFS_WEBHOOK_URL", uri)
                                     .apply();

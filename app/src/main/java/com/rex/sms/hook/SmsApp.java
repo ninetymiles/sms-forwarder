@@ -1,6 +1,9 @@
 package com.rex.sms.hook;
 
 import android.app.Application;
+import android.content.SharedPreferences;
+
+import androidx.preference.PreferenceManager;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +21,14 @@ public class SmsApp extends Application {
     public void onCreate() {
         super.onCreate();
         logger.trace("");
+
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        SmsReceiver.setUrlFactory(new SmsReceiver.UrlFactory() {
+            @Override
+            public String create() {
+                return prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.WEBHOOK_URL);
+            }
+        });
     }
 
     @Override

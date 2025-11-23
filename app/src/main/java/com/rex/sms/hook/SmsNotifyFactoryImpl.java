@@ -40,20 +40,52 @@ public class SmsNotifyFactoryImpl implements SmsNotifyFactory {
 
     @Override
     public Notification createConfirm(UUID workId, String from, String message) {
-        logger.trace("");
+        logger.trace("workId=<{}> from=<{}> message=<{}>", workId, from, message);
+//        return new NotificationCompat.Builder(context, NOTIFY_CHANNEL_DEFAULT)
+//                .setOngoing(true)
+//                .setWhen(0)
+//                .setPriority(NotificationCompat.PRIORITY_HIGH) // For compat Android 7.0 and lower, since Android 8.0 (API-26) use NotificationChannel.setImportance() instead
+//                .setCategory(NotificationCompat.CATEGORY_CALL)
+//                .setContentTitle(context.getString(R.string.notify_title_confirm))
+//                .setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher)) // Show in notification view
+//                .setSmallIcon(R.drawable.ic_notify_droid)
+//                .setContentText(context.getString(R.string.notify_content, message))
+//                .setContentIntent(createViewPendingIntent())
+//                .setFullScreenIntent(createViewPendingIntent(), true)
+//                .addAction(R.drawable.ic_accept, context.getString(R.string.notify_button_accept), createAcceptPendingIntent(workId))
+//                .addAction(R.drawable.ic_reject, context.getString(R.string.notify_button_skip), createSkipPendingIntent(workId))
+//                .build();
         return new NotificationCompat.Builder(context, NOTIFY_CHANNEL_DEFAULT)
-                .setOngoing(true)
-                .setWhen(0)
+                .setWhen(5)
                 .setPriority(NotificationCompat.PRIORITY_HIGH) // For compat Android 7.0 and lower, since Android 8.0 (API-26) use NotificationChannel.setImportance() instead
                 .setCategory(NotificationCompat.CATEGORY_CALL)
-                .setContentTitle(context.getString(R.string.app_name))
+                .setContentTitle(context.getString(R.string.notify_title_forward))
                 .setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher)) // Show in notification view
                 .setSmallIcon(R.drawable.ic_notify_droid)
                 .setContentText(context.getString(R.string.notify_content, message))
                 .setContentIntent(createViewPendingIntent())
                 .setFullScreenIntent(createViewPendingIntent(), true)
-                .addAction(R.drawable.ic_accept, context.getString(R.string.notify_button_accept), createAcceptPendingIntent(workId, message))
-                .addAction(R.drawable.ic_reject, context.getString(R.string.notify_button_skip), createSkipPendingIntent(workId))
+                .setAutoCancel(true)
+                .setChronometerCountDown(true)
+                .setUsesChronometer(true)
+                .build();
+    }
+
+    @Override
+    public Notification createResult(UUID workId, boolean result) {
+        logger.trace("workId=<{}> result=<{}>", workId, result);
+        return new NotificationCompat.Builder(context, NOTIFY_CHANNEL_DEFAULT)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT) // For compat Android 7.0 and lower, since Android 8.0 (API-26) use NotificationChannel.setImportance() instead
+                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                .setContentTitle(context.getString(R.string.app_name))
+                .setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher)) // Show in notification view
+                .setSmallIcon(R.drawable.ic_notify_droid)
+                .setContentText(context.getString(result ? R.string.notify_result_success : R.string.notify_result_failure))
+                .setContentIntent(createViewPendingIntent())
+                .setAutoCancel(true)
+                .setChronometerCountDown(true)
+                .setUsesChronometer(true)
+                .setWhen(5)
                 .build();
     }
 
@@ -68,12 +100,11 @@ public class SmsNotifyFactoryImpl implements SmsNotifyFactory {
         return PendingIntent.getActivity(context, 0, intent, flags);
     }
 
-    private PendingIntent createAcceptPendingIntent(UUID workId, String message) {
+    private PendingIntent createAcceptPendingIntent(UUID workId) {
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
-        Intent intent = new Intent(ReceiverSms.ACTION_SEND)
+        Intent intent = new Intent(SmsNotifyActionReceiver.ACTION_ACCEPT)
                 .setPackage(context.getPackageName())
-                .putExtra("workId", workId)
-                .putExtra("message", message);
+                .putExtra(SmsNotifyActionReceiver.ARG_ID, workId);
         return PendingIntent.getBroadcast(context, 0, intent, flags);
     }
 

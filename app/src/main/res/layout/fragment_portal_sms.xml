@@ -12,27 +12,27 @@
     tools:context=".PortalFragmentSms">
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/portalPowerManagerContent"
+        android:id="@+id/portalSmsContent"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/portal_sms_content"
-        app:layout_constraintBottom_toTopOf="@id/portalPowerManagerButtonConfigure"
+        app:layout_constraintBottom_toTopOf="@id/portalSmsButtonConfigure"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/portalPowerManagerButtonConfigure"
+        android:id="@+id/portalSmsButtonConfigure"
         style="?attr/borderlessButtonStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
         android:text="@string/portal_sms_button_config"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/portalPowerManagerButtonNext" />
+        app:layout_constraintBottom_toTopOf="@id/portalSmsButtonNext" />
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/portalPowerManagerButtonNext"
+        android:id="@+id/portalSmsButtonNext"
         style="?attr/borderlessButtonStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
