@@ -6,20 +6,23 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.provider.Telephony;
 import android.telephony.SmsMessage;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationManagerCompat;
-import androidx.work.Constraints;
 import androidx.work.Data;
-import androidx.work.NetworkType;
 import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import com.google.common.base.Strings;
+import com.google.common.util.concurrent.ListenableFuture;
 import com.google.gson.Gson;
 
 import org.slf4j.Logger;
@@ -27,6 +30,8 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.MediaType;
@@ -39,7 +44,7 @@ public class SmsReceiver extends BroadcastReceiver {
 
     private static final Logger logger = LoggerFactory.getLogger(SmsReceiver.class);
 
-    public static final String ACTION ="android.provider.Telephony.SMS_RECEIVED";
+    public static final String TAG = "forward_sms";
 
     private static SmsNotifyFactory notifyFactory;
     private static UrlFactory urlFactory;
@@ -55,11 +60,13 @@ public class SmsReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         logger.trace("intent={}", intent);
-        if (!ACTION.equalsIgnoreCase(intent.getAction())) {
+        if (!Telephony.Sms.Intents.SMS_RECEIVED_ACTION.equals(intent.getAction())) {
             return;
         }
         logger.info("Receive broadcast SMS_RECEIVED");
 
+        String sender = null;
+        StringBuilder body = new StringBuilder();
         SmsMessage[] messages = Telephony.Sms.Intents.getMessagesFromIntent(intent);
         if (messages != null) {
             logger.debug("Received total={}", messages.length);
@@ -69,31 +76,80 @@ public class SmsReceiver extends BroadcastReceiver {
                         msg.getDisplayOriginatingAddress(),
                         msg.getDisplayMessageBody());
 
-                OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(ForwardWorker.class)
-//                        .setInitialDelay(15, TimeUnit.SECONDS)
-                        .setInputData(new Data.Builder()
-                                .putString(ForwardWorker.WEBHOOK, urlFactory.create())
-                                .putString(ForwardWorker.SENDER, msg.getDisplayOriginatingAddress())
-                                .putString(ForwardWorker.MESSAGE, msg.getDisplayMessageBody())
-                                .build())
-                        .setConstraints(new Constraints.Builder()
-                                .setRequiredNetworkType(NetworkType.CONNECTED)
-                                .build())
-                        .build();
-                WorkManager.getInstance(context)
-                        .enqueue(request);
+                sender = msg.getDisplayOriginatingAddress();
+                body.append(msg.getDisplayMessageBody());
+            }
+        }
+        String message = body.toString();
+        if (Strings.isNullOrEmpty(sender) || Strings.isNullOrEmpty(message)) {
+            logger.warn("Empty sender or message");
+            return;
+        }
 
-                if (notifyFactory != null) {
-                    Notification notify = notifyFactory.createConfirm(request.getId(), msg.getDisplayOriginatingAddress(), msg.getDisplayMessageBody());
-                    try {
-                        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
-                            NotificationManagerCompat.from(context)
-                                    .notify(SmsNotifyFactory.NOTIFY_ID_DEFAULT, notify);
-                        }
-                    } catch (Exception ex) {
-                        logger.warn("Failed to post notify - {}", ex.toString());
-                    }
+        ConnectivityManager manager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkInfo netInfo = manager.getActiveNetworkInfo();
+        if (netInfo != null) {
+            NetworkInfo.State s = netInfo.getState();
+            logger.debug("info={} state={}", netInfo, s);
+        }
+
+        OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(ForwardWorker.class)
+                .setInitialDelay(5, TimeUnit.SECONDS)
+                .addTag(TAG)
+                .setInputData(new Data.Builder()
+                        .putString(ForwardWorker.WEBHOOK, urlFactory.create())
+                        .putString(ForwardWorker.SENDER, sender)
+                        .putString(ForwardWorker.MESSAGE, message)
+                        .build())
+//                .setConstraints(new Constraints.Builder()
+//                        .setRequiredNetworkType(NetworkType.CONNECTED)
+//                        .build())
+                .build();
+        logger.debug("request={}", request);
+        WorkManager.getInstance(context.getApplicationContext())
+                .enqueue(request);
+
+        ListenableFuture<WorkInfo> info = WorkManager.getInstance(context.getApplicationContext())
+                .getWorkInfoById(request.getId());
+        try {
+            logger.debug("state={}", info.get().getState());
+        } catch (Exception ex) {
+            logger.warn("Failed to get work info state - {}", ex.toString());
+        }
+
+        ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor();
+        info.addListener(new Runnable() {
+            @Override
+            public void run() {
+                logger.trace("onComplete");
+                try {
+                    logger.debug("state={}", info.get().getState());
+                } catch (Exception ex) {
+                    logger.warn("Failed to get work info state - {}", ex.toString());
                 }
+            }
+        }, executor);
+        executor.schedule(new Runnable() {
+            @Override
+            public void run() {
+                logger.trace("onTimer");
+                try {
+                    logger.debug("state={}", info.get().getState());
+                } catch (Exception ex) {
+                    logger.warn("Failed to get work info state - {}", ex.toString());
+                }
+            }
+        }, 6, TimeUnit.SECONDS);
+
+        if (notifyFactory != null) {
+            Notification notify = notifyFactory.createConfirm(request.getId(), sender, message);
+            try {
+                if (ActivityCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                    NotificationManagerCompat.from(context)
+                            .notify(SmsNotifyFactory.NOTIFY_ID_DEFAULT, notify);
+                }
+            } catch (Exception ex) {
+                logger.warn("Failed to post notify - {}", ex.toString());
             }
         }
     }
@@ -155,28 +211,30 @@ public class SmsReceiver extends BroadcastReceiver {
         public Result doWork() {
             logger.trace("+");
             Result result;
+            boolean success = false;
             try (Response response = client.newCall(request).execute()) {
                 SmsProcessorImpl.MsgResponse resp = gson.fromJson(response.body().charStream(), SmsProcessorImpl.MsgResponse.class);
                 logger.trace("errcode=<{}> errmsg=<{}>", resp.errcode, resp.errmsg);
                 Data data = new Data.Builder()
-                        .put("errcode", resp.errcode)
-                        .put("errmsg", resp.errmsg)
+                        .putInt("errcode", resp.errcode)
+                        .putString("errmsg", resp.errmsg)
                         .build();
                 if (resp.errcode > 0) {
                     result = Result.success(data);
+                    success = true;
                 } else {
                     result = Result.failure(data);
                 }
             } catch (IOException ex) {
                 logger.warn("Failed to send request - {}", ex.toString());
                 result = Result.failure(new Data.Builder()
-                        .put("errcode", -1)
-                        .put("errmsg", ex.getMessage())
+                        .putInt("errcode", -1)
+                        .putString("errmsg", ex.getMessage())
                         .build());
             }
 
             if (notifyFactory != null) {
-                Notification notify = notifyFactory.createResult(getId(), result instanceof Result.Success);
+                Notification notify = notifyFactory.createResult(getId(), success);
                 try {
                     if (ActivityCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
                         NotificationManagerCompat.from(getApplicationContext())
