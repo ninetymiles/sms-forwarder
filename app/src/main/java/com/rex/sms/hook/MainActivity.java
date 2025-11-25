@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.work.WorkManager;
 
 import com.rex.sms.hook.databinding.ActivityMainBinding;
 import com.rex.sms.hook.preference.PreferenceViewActivity;
@@ -67,6 +68,8 @@ public class MainActivity extends AppCompatActivity {
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
         if (id == R.id.action_test) {
+            WorkManager.getInstance(getApplicationContext())
+                    .cancelAllWork();
             return true;
         } else if (id == R.id.action_settings) {
             Intent intent = new Intent(this, PreferenceViewActivity.class);
