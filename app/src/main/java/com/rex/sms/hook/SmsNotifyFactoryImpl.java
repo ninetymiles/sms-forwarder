@@ -56,7 +56,6 @@ public class SmsNotifyFactoryImpl implements SmsNotifyFactory {
 //                .addAction(R.drawable.ic_reject, context.getString(R.string.notify_button_skip), createSkipPendingIntent(workId))
 //                .build();
         return new NotificationCompat.Builder(context, NOTIFY_CHANNEL_DEFAULT)
-                .setWhen(5)
                 .setPriority(NotificationCompat.PRIORITY_HIGH) // For compat Android 7.0 and lower, since Android 8.0 (API-26) use NotificationChannel.setImportance() instead
                 .setCategory(NotificationCompat.CATEGORY_CALL)
                 .setContentTitle(context.getString(R.string.notify_title_forward))
@@ -65,7 +64,7 @@ public class SmsNotifyFactoryImpl implements SmsNotifyFactory {
                 .setContentText(context.getString(R.string.notify_content, message))
                 .setContentIntent(createViewPendingIntent())
                 .setFullScreenIntent(createViewPendingIntent(), true)
-                .setAutoCancel(true)
+                .setWhen(System.currentTimeMillis() + 15000)
                 .setChronometerCountDown(true)
                 .setUsesChronometer(true)
                 .build();
@@ -109,7 +108,7 @@ public class SmsNotifyFactoryImpl implements SmsNotifyFactory {
     }
 
     private PendingIntent createSkipPendingIntent(UUID workId) {
-        return WorkManager.getInstance(context)
+        return WorkManager.getInstance(context.getApplicationContext())
                 .createCancelPendingIntent(workId);
     }
 }
