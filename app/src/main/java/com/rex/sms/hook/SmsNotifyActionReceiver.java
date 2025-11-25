@@ -54,11 +54,11 @@ public class SmsNotifyActionReceiver extends BroadcastReceiver {
                             .setRequiredNetworkType(NetworkType.CONNECTED)
                             .build())
                     .build();
-            WorkManager.getInstance(context)
+            WorkManager.getInstance(context.getApplicationContext())
                     .enqueue(request);
             break;
         case ACTION_REJECT:
-            WorkManager.getInstance(context)
+            WorkManager.getInstance(context.getApplicationContext())
                     .cancelWorkById(UUID.fromString(id));
             break;
         }
