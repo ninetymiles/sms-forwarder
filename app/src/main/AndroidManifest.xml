@@ -29,6 +29,10 @@
         android:theme="@style/Theme.SmsHook"
         tools:targetApi="31">
 
+        <meta-data
+            android:name="androidx.work.WorkManagerInitializer"
+            android:value="androidx.startup" />
+
         <activity
             android:name=".PortalActivity"
             android:configChanges="keyboardHidden|keyboard|orientation|screenSize|uiMode"
@@ -57,13 +61,16 @@
 
         <receiver
             android:name=".SmsReceiver"
-            android:enabled="true"
+
             android:exported="true"
             android:permission="android.permission.BROADCAST_SMS">
-            <intent-filter android:priority="2147483647">
+            <intent-filter>
                 <action android:name="android.provider.Telephony.SMS_RECEIVED" />
             </intent-filter>
         </receiver>
+        <!--        android:enabled="true"-->
+        <!--        android:priority="2147483647"-->
+
         <receiver
             android:name=".SmsNotifyActionReceiver"
             android:exported="false">
