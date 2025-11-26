@@ -27,11 +27,15 @@ android {
         buildConfigField("String", "SMS_RECIPIENT", "null")
         buildConfigField("String", "SMS_KEYWORDS", "null")
 
-        if (providers.gradleProperty("webhookUrl").isPresent &&
-            providers.gradleProperty("webhookProvider").isPresent) {
-            buildConfigField("String", "WEBHOOK_URL", "\"" + providers.gradleProperty("webhookUrl").get() + "\"")
+        if (providers.gradleProperty("webhookProvider").isPresent) {
             buildConfigField("String", "WEBHOOK_PROVIDER", "\"" + providers.gradleProperty("webhookProvider").get() + "\"")
         }
+        if (providers.gradleProperty("webhookUrl").isPresent) {
+            buildConfigField("String", "WEBHOOK_URL", "\"" + providers.gradleProperty("webhookUrl").get() + "\"")
+        }
+//        if (providers.gradleProperty("webhookDevUrl").isPresent) {
+//            buildConfigField("String", "WEBHOOK_URL", "\"" + providers.gradleProperty("webhookDevUrl").get() + "\"")
+//        }
         if (providers.gradleProperty("smsRecipient").isPresent) {
             buildConfigField("String", "SMS_RECIPIENT", "\"" + providers.gradleProperty("smsRecipient").get() + "\"")
         }
@@ -58,8 +62,17 @@ android {
                 "proguard-rules.pro"
             )
             signingConfig = signingConfigs.getByName("rex")
+
+//            if (providers.gradleProperty("webhookUrl").isPresent &&
+//                providers.gradleProperty("webhookProvider").isPresent) {
+//                buildConfigField("String", "WEBHOOK_URL", "\"" + providers.gradleProperty("webhookUrl").get() + "\"")
+//                buildConfigField("String", "WEBHOOK_PROVIDER", "\"" + providers.gradleProperty("webhookProvider").get() + "\"")
+//            }
         }
         debug {
+            if (providers.gradleProperty("webhookDevUrl").isPresent) {
+                buildConfigField("String", "WEBHOOK_URL", "\"" + providers.gradleProperty("webhookDevUrl").get() + "\"")
+            }
         }
     }
     buildFeatures {
