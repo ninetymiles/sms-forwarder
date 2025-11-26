@@ -8,8 +8,10 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
+import android.os.Build;
 import android.provider.Telephony;
 import android.telephony.SmsMessage;
+import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
@@ -34,6 +36,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+import javax.inject.Provider;
+
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -47,14 +51,22 @@ public class SmsReceiver extends BroadcastReceiver {
     public static final String TAG = "forward_sms";
 
     private static SmsNotifyFactory notifyFactory;
-    private static UrlFactory urlFactory;
+    private static Provider<String> urlProvider;
+    private static Provider<String> smsFilterProvider;
+    private static Provider<String> smsRecipientProvider;
 
     public static void setNotifyFactory(SmsNotifyFactory factory) {
         notifyFactory = factory;
     }
 
-    public static void setUrlFactory(UrlFactory factory) {
-        urlFactory = factory;
+    public static void setUrlProvider(Provider<String> provider) {
+        urlProvider = provider;
+    }
+    public static void setSmsFilterProvider(Provider<String> provider) {
+        smsFilterProvider = provider;
+    }
+    public static void setSmsRecipientProvider(Provider<String> provider) {
+        smsRecipientProvider = provider;
     }
 
     @Override
@@ -75,6 +87,11 @@ public class SmsReceiver extends BroadcastReceiver {
                 logger.debug("Received[{}] sender=<{}> message=<{}>", i,
                         msg.getDisplayOriginatingAddress(),
                         msg.getDisplayMessageBody());
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                    logger.debug("Received[{}] recipient=<{}> timestamp=<{}>", i,
+                            msg.getRecipientAddress(),
+                            msg.getTimestampMillis());
+                }
 
                 sender = msg.getDisplayOriginatingAddress();
                 body.append(msg.getDisplayMessageBody());
@@ -84,6 +101,20 @@ public class SmsReceiver extends BroadcastReceiver {
         if (Strings.isNullOrEmpty(sender) || Strings.isNullOrEmpty(message)) {
             logger.warn("Empty sender or message");
             return;
+        }
+        if (smsFilterProvider != null) {
+            String filter = smsFilterProvider.get();
+            if (!TextUtils.isEmpty(filter)) {
+                boolean matched = false;
+                String[] keywords = filter.split(" ");
+                for (String k : keywords) {
+                    matched |= message.contains(k);
+                }
+                if (!matched) {
+                    logger.warn("Message filter not matched");
+                    return;
+                }
+            }
         }
 
         ConnectivityManager manager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -97,7 +128,7 @@ public class SmsReceiver extends BroadcastReceiver {
                 .setInitialDelay(5, TimeUnit.SECONDS)
                 .addTag(TAG)
                 .setInputData(new Data.Builder()
-                        .putString(ForwardWorker.WEBHOOK, urlFactory.create())
+                        .putString(ForwardWorker.WEBHOOK, urlProvider.get())
                         .putString(ForwardWorker.SENDER, sender)
                         .putString(ForwardWorker.MESSAGE, message)
                         .build())

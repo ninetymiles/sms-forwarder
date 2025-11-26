@@ -24,11 +24,21 @@ android {
 
         buildConfigField("String", "WEBHOOK_URL", "null")
         buildConfigField("String", "WEBHOOK_PROVIDER", "null")
+        buildConfigField("String", "SMS_RECIPIENT", "null")
+        buildConfigField("String", "SMS_KEYWORDS", "null")
+
         if (providers.gradleProperty("webhookUrl").isPresent &&
             providers.gradleProperty("webhookProvider").isPresent) {
             buildConfigField("String", "WEBHOOK_URL", "\"" + providers.gradleProperty("webhookUrl").get() + "\"")
             buildConfigField("String", "WEBHOOK_PROVIDER", "\"" + providers.gradleProperty("webhookProvider").get() + "\"")
         }
+        if (providers.gradleProperty("smsRecipient").isPresent) {
+            buildConfigField("String", "SMS_RECIPIENT", "\"" + providers.gradleProperty("smsRecipient").get() + "\"")
+        }
+        if (providers.gradleProperty("smsKeywords").isPresent) {
+            buildConfigField("String", "SMS_KEYWORDS", "\"" + providers.gradleProperty("smsKeywords").get() + "\"")
+        }
+
         publishing {
             singleVariant("release") {
                 publishApk()
@@ -81,6 +91,7 @@ dependencies {
     //implementation("com.google.dagger:hilt-android:2.57.2")
     implementation("com.google.guava:guava:33.5.0-android")
     implementation("com.google.zxing:core:3.5.4")
+    implementation("javax.inject:javax.inject:1")
 
     implementation(platform("com.squareup.okhttp3:okhttp-bom:5.3.1"))
     implementation("com.squareup.okhttp3:okhttp") // Use okhttp-bom
