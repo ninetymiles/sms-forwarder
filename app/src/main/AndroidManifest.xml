@@ -29,10 +29,6 @@
         android:theme="@style/Theme.SmsHook"
         tools:targetApi="31">
 
-        <meta-data
-            android:name="androidx.work.WorkManagerInitializer"
-            android:value="androidx.startup" />
-
         <activity
             android:name=".PortalActivity"
             android:configChanges="keyboardHidden|keyboard|orientation|screenSize|uiMode"
