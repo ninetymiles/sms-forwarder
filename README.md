@@ -10,6 +10,12 @@ SMS message observer, will forward to webhook url
 - smsKeywords: Base64 encoded string, keyword list separated by spaces
 - smsRecipient: SMS recipient phone number, not in used yet
 
+### How to build
+
+```
+$ gradle publish
+```
+
 ### Appendix
 
 - https://github.com/pppscn/SmsForwarder/blob/main/app/build.gradle
