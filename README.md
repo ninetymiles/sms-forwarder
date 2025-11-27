@@ -10,7 +10,17 @@ SMS message observer, will forward to webhook url
 - smsKeywords: Base64 encoded string, keyword list separated by spaces
 - smsRecipient: SMS recipient phone number, not in used yet
 
+### How to test
+
+Simulator can simulate SMS directly
+
+```
+$ adb emu sms send 1234567890 "[Test] HelloWorld - $(date)"
+```
+
 ### How to build
+
+Default will build release variant in /release folder
 
 ```
 $ gradle publish
