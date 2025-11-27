@@ -68,7 +68,8 @@
             android:name=".SmsNotifyActionReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+                <action android:name="com.rex.sms.hook.action.ACCEPT" />
+                <action android:name="com.rex.sms.hook.action.REJECT" />
             </intent-filter>
         </receiver>
     </application>
