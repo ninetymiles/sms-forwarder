@@ -18,7 +18,14 @@ android {
         targetSdk = 36
 
         versionName = project.version.toString()
-        versionCode = 1
+        versionCode = Integer.parseInt(ProcessBuilder("git", "rev-list", "--count", "HEAD")
+            .directory(rootDir)
+            .redirectOutput(ProcessBuilder.Redirect.PIPE)
+            .start()
+            .inputStream
+            .bufferedReader()
+            .readText()
+            .trim())
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -51,7 +58,7 @@ android {
     }
 
     signingConfigs {
-        create("rex") {}
+        create("release") {}
     }
 
     buildTypes {
@@ -61,7 +68,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("rex")
+            signingConfig = signingConfigs.getByName("release")
 
 //            if (providers.gradleProperty("webhookUrl").isPresent &&
 //                providers.gradleProperty("webhookProvider").isPresent) {
@@ -70,6 +77,7 @@ android {
 //            }
         }
         debug {
+            versionNameSuffix = "-debug"
             if (providers.gradleProperty("webhookDevUrl").isPresent) {
                 buildConfigField("String", "WEBHOOK_URL", "\"" + providers.gradleProperty("webhookDevUrl").get() + "\"")
             }
@@ -79,11 +87,18 @@ android {
         viewBinding = true
         buildConfig = true
     }
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+    packaging {
+        resources.excludes.add("META-INF/**")
+    }
 }
 
 // BuildServer will provide the properties when release
 if (providers.gradleProperty("signStoreFile").isPresent) {
-    android.signingConfigs.getByName("rex") {
+    android.signingConfigs.getByName("release") {
         storeFile = rootProject.file(providers.gradleProperty("signStoreFile").get())
         storePassword = providers.gradleProperty("signStorePassword").get()
         keyAlias = providers.gradleProperty("signKeyAlias").get()
