@@ -22,14 +22,19 @@ import kotlin.text.Charsets;
 //@HiltAndroidApp
 public class SmsApp extends Application implements Configuration.Provider {
 
-    private static final Logger logger = LoggerFactory.getLogger(SmsApp.class);
+    private Logger logger;
 
     private SmsNotifyFactory notifyFactory;
 
     @Override
     public void onCreate() {
         super.onCreate();
-        logger.trace("");
+
+        // Special properties are initialized when the first logger is instantiated,
+        // And that must be done when the application context is available.
+        // Ref: https://github.com/tony19/logback-android/wiki
+        logger = LoggerFactory.getLogger(SmsApp.class);
+        logger.trace("{}", Integer.toHexString(hashCode()));
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
 
