@@ -56,12 +56,11 @@ public class FragmentSettings extends PreferenceFragmentCompat {
                         if (!TextUtils.isEmpty(uri)) {
                             allowUpdate = true;
                         } else {
-                            uri = BuildConfig.WEBHOOK_URL;
                             prefs.edit()
-                                    .putString("PREFS_WEBHOOK_URL", uri)
+                                    .putString("PREFS_WEBHOOK_URL", BuildConfig.WEBHOOK_URL)
                                     .apply();
                         }
-                        preference.setSummary(uri);
+                        //preference.setSummary(uri);
                     } catch (Exception ex) {
                         logger.warn("Failed to parse URI <{}> - {}", newValue, ex.getMessage());
                         Toast.makeText(getContext(), getString(R.string.settings_webhook_invalid_template, newValue, ex.getMessage()), Toast.LENGTH_LONG).show();
