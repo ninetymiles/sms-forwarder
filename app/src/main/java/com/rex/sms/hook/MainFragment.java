@@ -67,7 +67,7 @@ public class MainFragment extends Fragment {
         super.onStart();
         logger.trace("");
 
-        String uri =  PreferenceManager.getDefaultSharedPreferences(requireContext()).getString("PREFS_WEBHOOK_URL", "");
+        String uri =  PreferenceManager.getDefaultSharedPreferences(requireContext()).getString("PREFS_WEBHOOK_URL", BuildConfig.WEBHOOK_URL);
         binding.mainUri.setText(!TextUtils.isEmpty(uri) ? uri : getString(R.string.main_webhook_empty));
     }
 
