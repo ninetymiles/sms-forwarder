@@ -40,12 +40,12 @@ public class FragmentSettings extends PreferenceFragmentCompat {
         super.onCreate(savedInstanceState);
         logger.trace("");
 
-        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
 
         EditTextPreference prefsUri = getPreferenceScreen().findPreference("PREFS_WEBHOOK_URL");
         if (prefsUri != null) {
-            prefsUri.setText(prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.WEBHOOK_URL));
-            prefsUri.setSummary(prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.WEBHOOK_URL));
+            prefsUri.setText(prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.WEBHOOK_URL)); // EditText value
+            //prefsUri.setSummary(prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.WEBHOOK_URL));
             prefsUri.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
