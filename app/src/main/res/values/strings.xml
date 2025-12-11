@@ -48,6 +48,11 @@
     <string name="settings_webhook_summary">Webhook URL</string>
     <string name="settings_webhook_invalid_template">Failed to parse URI %1$s - %2$s</string>
 
+    <string name="settings_export_log_title">Export log</string>
+    <string name="settings_export_log_summary">Export log files to shared storage</string>
+    <string name="settings_export_log_no_files">No log files</string>
+    <string name="settings_export_log_success">Export log success</string>
+
     <string name="settings_about">About</string>
 
     <!-- About -->

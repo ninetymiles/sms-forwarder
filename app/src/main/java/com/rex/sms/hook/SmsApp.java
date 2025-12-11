@@ -13,6 +13,8 @@ import androidx.work.Configuration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
+
 import javax.inject.Provider;
 
 import kotlin.text.Charsets;
@@ -33,7 +35,7 @@ public class SmsApp extends Application implements Configuration.Provider {
         // Special properties are initialized when the first logger is instantiated,
         // And that must be done when the application context is available.
         // Ref: https://github.com/tony19/logback-android/wiki
-        logger = LoggerFactory.getLogger(SmsApp.class);
+        logger = LoggerFactory.getLogger(SmsApp.class); //  /data/data/com.rex.sms.hook/files
         logger.trace("{}", Integer.toHexString(hashCode()));
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
@@ -69,6 +71,11 @@ public class SmsApp extends Application implements Configuration.Provider {
         return new Configuration.Builder()
                 .setMinimumLoggingLevel(Log.DEBUG)
                 .build();
+    }
+
+    public File getLogDir() {
+        // /data/user/0/PKG_NAME/files
+        return new File(getFilesDir(), "log");
     }
 
     synchronized public SmsNotifyFactory getNotifyFactory() {

@@ -1,13 +1,23 @@
 package com.rex.sms.hook.preference;
 
+import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import android.text.TextUtils;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
+import androidx.documentfile.provider.DocumentFile;
 import androidx.preference.EditTextPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
@@ -15,11 +25,18 @@ import androidx.preference.PreferenceManager;
 
 import com.rex.sms.hook.BuildConfig;
 import com.rex.sms.hook.R;
+import com.rex.sms.hook.SmsApp;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 
 //import dagger.hilt.android.AndroidEntryPoint;
 
@@ -70,6 +87,43 @@ public class FragmentSettings extends PreferenceFragmentCompat {
             });
         }
 
+        Preference prefsExport = getPreferenceScreen().findPreference("PREFS_EXPORT_LOG");
+        if (prefsExport != null) {
+            prefsExport.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                @Override
+                public boolean onPreferenceClick(@NonNull Preference preference) {
+                    logger.trace("");
+
+                    File logDir = ((SmsApp) requireContext().getApplicationContext()).getLogDir();
+                    logger.trace("logDir=<{}>", logDir);
+                    if (!logDir.isDirectory()) {
+                        logger.warn("No logs folder");
+                        return true;
+                    }
+                    File[] logFiles = logDir.listFiles();
+                    if (logFiles != null) {
+                        for (File f : logFiles) {
+                            logger.trace("export - {}", f);
+                            logUris.add(FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".provider", f));
+                        }
+                    }
+                    if (logUris.isEmpty()) {
+                        Toast.makeText(requireContext(), R.string.settings_export_log_no_files, Toast.LENGTH_LONG).show();
+                        return true;
+                    }
+
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                    | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                                    | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                                    | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
+                            );
+                    openDirLauncher.launch(intent);
+                    return true;
+                }
+            });
+        }
+
         Preference prefsVersion = getPreferenceScreen().findPreference("PREFS_VERSION");
         if (prefsVersion != null) {
             prefsVersion.setSummary(BuildConfig.VERSION_NAME);
@@ -115,4 +169,49 @@ public class FragmentSettings extends PreferenceFragmentCompat {
         super.onStop();
         logger.trace("");
     }
+
+    private final List<Uri> logUris = new ArrayList<>();
+
+    private final ActivityResultLauncher<Intent> openDirLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+        if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+            Uri uri = result.getData().getData();
+            int flags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+            requireContext().getContentResolver().takePersistableUriPermission(uri, flags);
+
+            DocumentFile targetDir = DocumentFile.fromTreeUri(requireContext(), uri);
+            if (targetDir != null && logUris != null) {
+                ContentResolver resolver = requireContext().getContentResolver();
+                for (int i = 0; i < logUris.size(); i++) {
+                    Uri item = logUris.get(i);
+                    String name = "log_" + System.currentTimeMillis() + ".log";
+                    try (Cursor cursor = resolver.query(item, null, null, null, null)) {
+                        int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                        if (nameIndex >= 0 && cursor.moveToFirst()) {
+                            name = cursor.getString(nameIndex);
+                        }
+                    } catch (Exception ex) {
+                        logger.warn("Failed to obtain file name - {}", ex.toString());
+                    }
+
+                    DocumentFile targetFile = targetDir.createFile("*/*", name);
+                    if (targetFile == null) continue;
+
+                    try (InputStream in = resolver.openInputStream(item);
+                         OutputStream out = resolver.openOutputStream(targetFile.getUri())) {
+                        if (in == null || out == null) continue;
+
+                        byte[] buffer = new byte[4096];
+                        int len;
+                        while ((len = in.read(buffer)) != -1) {
+                            out.write(buffer, 0, len);
+                        }
+                        out.flush();
+                    } catch (IOException e) {
+                        logger.warn("Failed to export log - {}", e.toString());
+                    }
+                }
+                Toast.makeText(requireContext(), R.string.settings_export_log_success, Toast.LENGTH_LONG).show();
+            }
+        }
+    });
 }

@@ -109,6 +109,7 @@ if (providers.gradleProperty("signStoreFile").isPresent) {
 dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.constraintlayout:constraintlayout:2.2.1")
+    implementation("androidx.documentfile:documentfile:1.1.0")
     implementation("androidx.navigation:navigation-fragment:2.9.6")
     implementation("androidx.navigation:navigation-ui:2.9.6")
     implementation("androidx.preference:preference:1.2.1")

@@ -14,6 +14,12 @@
             android:title="@string/settings_webhook_title"
             app:iconSpaceReserved="false" />
 
+        <Preference
+            android:key="PREFS_EXPORT_LOG"
+            android:summary="@string/settings_export_log_summary"
+            android:title="@string/settings_export_log_title"
+            app:iconSpaceReserved="false" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
