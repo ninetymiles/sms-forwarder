@@ -45,6 +45,8 @@ public class FragmentSettings extends PreferenceFragmentCompat {
 
     private static final Logger logger = LoggerFactory.getLogger(FragmentSettings.class);
 
+    public static final String TAG = "GENERAL";
+
     @Override
     public void onCreatePreferences(Bundle bundle, String rootKey) {
         setPreferencesFromResource(R.xml.preference_settings, rootKey);
