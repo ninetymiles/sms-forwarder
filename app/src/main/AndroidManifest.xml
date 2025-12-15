@@ -32,8 +32,8 @@
         <activity
             android:name=".PortalActivity"
             android:configChanges="keyboardHidden|keyboard|orientation|screenSize|uiMode"
-            android:exported="true"
-            android:label="@string/app_title">
+            android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
