@@ -45,8 +45,6 @@ public class FragmentSettings extends PreferenceFragmentCompat {
 
     private static final Logger logger = LoggerFactory.getLogger(FragmentSettings.class);
 
-    public static final String TAG = "GENERAL";
-
     @Override
     public void onCreatePreferences(Bundle bundle, String rootKey) {
         setPreferencesFromResource(R.xml.preference_settings, rootKey);
@@ -127,22 +125,6 @@ public class FragmentSettings extends PreferenceFragmentCompat {
         Preference prefsVersion = getPreferenceScreen().findPreference("PREFS_VERSION");
         if (prefsVersion != null) {
             prefsVersion.setSummary(BuildConfig.VERSION_NAME);
-        }
-
-        Preference prefsAbout = getPreferenceScreen().findPreference("PREFS_ABOUT");
-        if (prefsAbout != null) {
-            prefsAbout.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                @Override
-                public boolean onPreferenceClick(@NonNull Preference preference) {
-                    logger.trace("PREFS_ABOUT");
-                    getParentFragmentManager()
-                            .beginTransaction()
-                            .replace(R.id.preferenceContent, new FragmentAbout())
-                            .addToBackStack(null)
-                            .commit();
-                    return true;
-                }
-            });
         }
     }
 
