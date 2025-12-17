@@ -74,7 +74,7 @@ android {
 //            }
         }
         debug {
-            versionNameSuffix = "-debug"
+            applicationIdSuffix = ".debug"
             if (providers.gradleProperty("webhookDevUrl").isPresent) {
                 buildConfigField("String", "WEBHOOK_URL", "\"" + providers.gradleProperty("webhookDevUrl").get() + "\"")
             }
