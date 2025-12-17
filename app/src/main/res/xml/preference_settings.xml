@@ -10,7 +10,7 @@
             android:key="PREFS_WEBHOOK_URL"
             android:selectAllOnFocus="true"
             android:singleLine="true"
-            android:summary="@string/settings_webhook_summary"
+            android:summary="@string/settings_webhook_summary_empty"
             android:title="@string/settings_webhook_title"
             app:iconSpaceReserved="false" />
 

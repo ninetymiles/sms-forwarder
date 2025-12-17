@@ -44,8 +44,8 @@
     <string name="settings_category_development">Development</string>
     <string name="settings_category_about">About</string>
 
-    <string name="settings_webhook_title">Webhook</string>
-    <string name="settings_webhook_summary">Webhook URL</string>
+    <string name="settings_webhook_title">Webhook URL</string>
+    <string name="settings_webhook_summary_empty">N/A</string>
     <string name="settings_webhook_invalid_template">Failed to parse URI %1$s - %2$s</string>
 
     <string name="settings_export_log_title">Export log</string>

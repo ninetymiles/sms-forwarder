@@ -61,8 +61,10 @@ public class FragmentSettings extends PreferenceFragmentCompat {
 
         EditTextPreference prefsUri = getPreferenceScreen().findPreference("PREFS_WEBHOOK_URL");
         if (prefsUri != null) {
-            prefsUri.setText(prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.WEBHOOK_URL)); // EditText value
-            //prefsUri.setSummary(prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.WEBHOOK_URL));
+            String webhookUrl = prefs.getString("PREFS_WEBHOOK_URL", BuildConfig.WEBHOOK_URL);
+            prefsUri.setText(webhookUrl); // EditText value
+            //prefsUri.setSummary(webhookUrl);
+            updateWebhookSummary(webhookUrl);
             prefsUri.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
@@ -73,11 +75,13 @@ public class FragmentSettings extends PreferenceFragmentCompat {
                         if (!TextUtils.isEmpty(uri)) {
                             allowUpdate = true;
                         } else {
+                            uri = BuildConfig.WEBHOOK_URL;
                             prefs.edit()
                                     .putString("PREFS_WEBHOOK_URL", BuildConfig.WEBHOOK_URL)
                                     .apply();
                         }
                         //preference.setSummary(uri);
+                        updateWebhookSummary(uri);
                     } catch (Exception ex) {
                         logger.warn("Failed to parse URI <{}> - {}", newValue, ex.getMessage());
                         Toast.makeText(getContext(), getString(R.string.settings_webhook_invalid_template, newValue, ex.getMessage()), Toast.LENGTH_LONG).show();
@@ -198,4 +202,15 @@ public class FragmentSettings extends PreferenceFragmentCompat {
             }
         }
     });
+
+    private void updateWebhookSummary(String text) {
+        try {
+            String webhookHost = URI.create(text).getHost();
+            getPreferenceScreen().findPreference("PREFS_WEBHOOK_URL").setSummary(TextUtils.isEmpty(webhookHost)
+                    ? getString(R.string.settings_webhook_summary_empty)
+                    : webhookHost);
+        } catch (Exception ex) {
+            logger.warn("Failed to parse webhook url - {}", ex.toString());
+        }
+    }
 }
