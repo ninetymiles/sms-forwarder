@@ -40,9 +40,6 @@ android {
         if (providers.gradleProperty("webhookUrl").isPresent) {
             buildConfigField("String", "WEBHOOK_URL", "\"" + providers.gradleProperty("webhookUrl").get() + "\"")
         }
-//        if (providers.gradleProperty("webhookDevUrl").isPresent) {
-//            buildConfigField("String", "WEBHOOK_URL", "\"" + providers.gradleProperty("webhookDevUrl").get() + "\"")
-//        }
         if (providers.gradleProperty("smsRecipient").isPresent) {
             buildConfigField("String", "SMS_RECIPIENT", "\"" + providers.gradleProperty("smsRecipient").get() + "\"")
         }
