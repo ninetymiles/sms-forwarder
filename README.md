@@ -26,6 +26,14 @@ Default will build release variant in /release folder
 $ gradle publish
 ```
 
+### Special Permissions
+
+Some phone devices do not allow third-party app receive sms broadcast, for those device, we need integrate GMS SDK.
+
+And most device default may prohibit launch from background, need modify the settings in AppManager manually.
+
+Disable battery optimize can't help on this issue.
+
 ### Appendix
 
 - https://github.com/pppscn/SmsForwarder/blob/main/app/build.gradle
