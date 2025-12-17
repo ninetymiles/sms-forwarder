@@ -2,6 +2,7 @@ package com.rex.sms.hook;
 
 import android.app.Application;
 import android.content.SharedPreferences;
+import android.os.StrictMode;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.util.Log;
@@ -37,6 +38,15 @@ public class SmsApp extends Application implements Configuration.Provider {
         // Ref: https://github.com/tony19/logback-android/wiki
         logger = LoggerFactory.getLogger(SmsApp.class); //  /data/data/com.rex.sms.hook/files
         logger.trace("{}", Integer.toHexString(hashCode()));
+
+        Thread.UncaughtExceptionHandler oldHandler = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.UncaughtExceptionHandler newHandler = new UncaughtExceptionLogger(oldHandler);
+        Thread.setDefaultUncaughtExceptionHandler(newHandler);
+
+        if (BuildConfig.DEBUG) {
+            StrictMode.enableDefaults();
+        }
+        logger.info("SmsForwarderApp <{}> - {} r{}", getPackageName(), BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE);
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
 
